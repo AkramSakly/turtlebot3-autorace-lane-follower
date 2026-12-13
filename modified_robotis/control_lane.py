@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-#
-# Copyright 2018 ROBOTIS CO., LTD.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
-# Author: Leon Jung, Gilbert, Ashe Kim, Hyungyu Kim, ChanHyeong Lee
-#
-# MODIFIED for this project (2026): derivative gain Kd changed from 0.007
-# (ROBOTIS humble branch) to 0.002. Original file:
-# turtlebot3_autorace_mission/turtlebot3_autorace_mission/control_lane.py
+
 
 from geometry_msgs.msg import Twist
 import rclpy
@@ -63,11 +44,11 @@ class ControlLane(Node):
             1
         )
 
-        # PD control related variables
+
         self.last_error = 0
         self.MAX_VEL = 0.1
 
-        # Avoidance mode related variables
+
         self.avoid_active = False
         self.avoid_twist = Twist()
 
@@ -75,11 +56,6 @@ class ControlLane(Node):
         self.MAX_VEL = max_vel_msg.data
 
     def callback_follow_lane(self, desired_center):
-        """
-        Receive lane center data to generate lane following control commands.
-
-        If avoidance mode is enabled, lane following control is ignored.
-        """
         if self.avoid_active:
             return
 
@@ -93,7 +69,7 @@ class ControlLane(Node):
         self.last_error = error
 
         twist = Twist()
-        # Linear velocity: adjust speed based on error (maximum 0.05 limit)
+
         twist.linear.x = min(self.MAX_VEL * (max(1 - abs(error) / 500, 0) ** 2.2), 0.05)
         twist.angular.z = -max(angular_z, -2.0) if angular_z < 0 else -min(angular_z, 2.0)
         self.pub_cmd_vel.publish(twist)
